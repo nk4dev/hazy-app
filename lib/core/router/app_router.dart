@@ -9,11 +9,12 @@ import '../../features/collections/collection_detail_screen.dart';
 import '../../features/collections/collections_screen.dart';
 import '../../features/item_detail/item_detail_screen.dart';
 import '../../features/library/library_screen.dart';
-import '../../features/read_later/read_later_screen.dart';
+import '../../features/notes/note_editor_screen.dart';
+import '../../features/notes/notes_screen.dart';
 import '../../features/search/search_screen.dart';
 import '../../features/settings/settings_screen.dart';
 import '../../features/share_intake/share_confirm_screen.dart';
-import '../auth/clerk_token_provider.dart';
+import '../auth/hazy_auth.dart';
 import 'app_shell.dart';
 
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -21,17 +22,15 @@ final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>();
 final GoRouter appRouter = GoRouter(
   navigatorKey: _rootNavigatorKey,
   initialLocation: '/splash',
-  refreshListenable: ClerkAuthBridge.listenable,
+  refreshListenable: HazyAuthBridge.listenable,
   redirect: (context, state) {
     final loc = state.matchedLocation;
-    final authState = ClerkAuthBridge.maybeState;
 
-    if (authState == null) {
+    if (!HazyAuthBridge.isInitialized) {
       return loc == '/splash' ? null : '/splash';
     }
 
-    final signedIn = authState.isSignedIn;
-    if (!signedIn) {
+    if (!HazyAuthBridge.isSignedIn) {
       return loc == '/sign-in' ? null : '/sign-in';
     }
     if (loc == '/sign-in' || loc == '/splash') {
@@ -90,16 +89,24 @@ final GoRouter appRouter = GoRouter(
         StatefulShellBranch(
           routes: [
             GoRoute(
-              path: '/read-later',
-              builder: (context, state) => const ReadLaterScreen(),
+              path: '/search',
+              builder: (context, state) => const SearchScreen(),
             ),
           ],
         ),
         StatefulShellBranch(
           routes: [
             GoRoute(
-              path: '/search',
-              builder: (context, state) => const SearchScreen(),
+              path: '/notes',
+              builder: (context, state) => const NotesScreen(),
+              routes: [
+                GoRoute(
+                  path: ':id',
+                  builder: (context, state) => NoteEditorScreen(
+                    noteId: state.pathParameters['id']!,
+                  ),
+                ),
+              ],
             ),
           ],
         ),

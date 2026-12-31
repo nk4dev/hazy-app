@@ -73,6 +73,7 @@ class AskThread {
     required this.title,
     required this.createdAt,
     required this.updatedAt,
+    this.profileIds = const [],
   });
 
   factory AskThread.fromJson(Map<String, dynamic> json) {
@@ -81,6 +82,8 @@ class AskThread {
       title: json['title'] as String,
       createdAt: DateTime.parse(json['createdAt'] as String),
       updatedAt: DateTime.parse(json['updatedAt'] as String),
+      profileIds: (json['profileIds'] as List<dynamic>? ?? const [])
+          .cast<String>(),
     );
   }
 
@@ -88,6 +91,7 @@ class AskThread {
   final String title;
   final DateTime createdAt;
   final DateTime updatedAt;
+  final List<String> profileIds;
 }
 
 class AskThreadWithMessages {

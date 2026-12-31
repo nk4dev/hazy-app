@@ -4,9 +4,8 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../core/config/app_config.dart';
 
-/// Shown instead of the Clerk SDK when [AppConfig.isConfigured] is false,
-/// so the app never crashes on an empty publishable key — it just tells
-/// whoever is running it what to supply.
+/// Shown when [AppConfig.isConfigured] is false (for example if an empty
+/// `--dart-define=HAZY_API_BASE_URL=` override was passed at build time).
 class ConfigGateScreen extends StatelessWidget {
   const ConfigGateScreen({super.key});
 
@@ -31,8 +30,7 @@ class ConfigGateScreen extends StatelessWidget {
                 Text("Hazy isn't configured yet", style: theme.textTheme.h3),
                 const SizedBox(height: 12),
                 Text(
-                  'This build is missing the Clerk publishable key. Run '
-                  'the app with:',
+                  'This build has an empty API or web app URL. Run the app with:',
                   style: theme.textTheme.p,
                 ),
                 const SizedBox(height: 8),
@@ -45,8 +43,8 @@ class ConfigGateScreen extends StatelessWidget {
                   ),
                   child: const SelectableText(
                     'flutter run \\\n'
-                    '  --dart-define=HAZY_API_BASE_URL=https://your-host/v1 \\\n'
-                    '  --dart-define=CLERK_PUBLISHABLE_KEY=pk_...',
+                    '  --dart-define=HAZY_API_BASE_URL=https://api.hz.nknighta.me/v1 \\\n'
+                    '  --dart-define=HAZY_WEB_APP_URL=https://hz.nknighta.me',
                     style: TextStyle(fontFamily: 'monospace', fontSize: 12),
                   ),
                 ),

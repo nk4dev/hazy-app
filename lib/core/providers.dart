@@ -1,8 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'api/api_client.dart';
-import 'auth/clerk_token_provider.dart';
+import 'auth/hazy_auth.dart';
+import 'profile/profile_provider.dart';
 
 final apiClientProvider = Provider<ApiClient>((ref) {
-  return ApiClient(getToken: ClerkAuthBridge.getToken);
+  final profileId = ref.watch(activeProfileIdProvider);
+  return ApiClient(
+    getToken: HazyAuthBridge.getToken,
+    getProfileId: () => profileId,
+  );
 });

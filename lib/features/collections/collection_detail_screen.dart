@@ -6,8 +6,10 @@ import 'package:go_router/go_router.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../core/localization/app_strings.dart';
+import '../../core/providers.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/error_view.dart';
+import '../../widgets/export_sheet.dart';
 import '../../widgets/loading_view.dart';
 import '../../widgets/saved_url_card.dart';
 import 'collections_providers.dart';
@@ -26,6 +28,24 @@ class CollectionDetailScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(state.value?.name ?? s.collectionFallbackTitle),
+        actions: [
+          ShadIconButton.ghost(
+            icon: const Icon(LucideIcons.download),
+            onPressed: () {
+              final api = ref.read(apiClientProvider);
+              showExportSheet(
+                context,
+                title: s.exportTitle,
+                formats: const [
+                  (value: 'md', label: 'Markdown'),
+                  (value: 'json', label: 'JSON'),
+                ],
+                load: (format) =>
+                    api.exportCollection(collectionId, format: format),
+              );
+            },
+          ),
+        ],
       ),
       body: switch (state) {
         AsyncData(:final value) => value.items.isEmpty

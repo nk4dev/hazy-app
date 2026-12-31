@@ -1,5 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/api/api_exception.dart';
+import '../../core/offline/offline_mode.dart';
+import '../../core/profile/profile_provider.dart';
 import '../../core/providers.dart';
 import '../../models/collection.dart';
 
@@ -9,10 +12,63 @@ final collectionsProvider =
 );
 
 class CollectionsNotifier extends AsyncNotifier<List<Collection>> {
+  static const _cacheNamespace = 'collections';
+
+  Future<List<Collection>?> _readCache(String? profileId) async {
+    final cached = await ref
+        .read(offlineCacheStoreProvider)
+        .readJson(_cacheNamespace, profileId: profileId);
+    if (cached is! List<dynamic>) return null;
+    return cached
+        .whereType<Map<String, dynamic>>()
+        .map(Collection.fromJson)
+        .toList();
+  }
+
+  Future<void> _writeCache(List<Collection> items, String? profileId) {
+    return ref.read(offlineCacheStoreProvider).writeJson(
+      _cacheNamespace,
+      items
+          .map((c) => {
+                'id': c.id,
+                'name': c.name,
+                'description': c.description,
+                'color': c.color,
+                'summary': c.summary,
+                'summaryUpdatedAt': c.summaryUpdatedAt?.toUtc().toIso8601String(),
+                'itemCount': c.itemCount,
+                'previewImages': c.previewImages,
+                'createdAt': c.createdAt.toUtc().toIso8601String(),
+                'profileIds': c.profileIds,
+              })
+          .toList(),
+      profileId: profileId,
+    );
+  }
+
   @override
-  Future<List<Collection>> build() {
+  Future<List<Collection>> build() async {
     final api = ref.watch(apiClientProvider);
-    return api.listCollections();
+    final profileId = ref.read(activeProfileIdProvider);
+    final offlineMode = ref.watch(offlineModeProvider);
+
+    if (offlineMode) {
+      return await _readCache(profileId) ?? const [];
+    }
+
+    try {
+      final items = await api.listCollections();
+      ref.read(networkOfflineProvider.notifier).setOffline(false);
+      await _writeCache(items, profileId);
+      return items;
+    } on ApiException catch (e) {
+      if (e.code == 'network_error') {
+        ref.read(networkOfflineProvider.notifier).setOffline(true);
+        final cached = await _readCache(profileId);
+        if (cached != null) return cached;
+      }
+      rethrow;
+    }
   }
 
   Future<void> refresh() async {

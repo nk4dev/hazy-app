@@ -11,6 +11,7 @@ class Collection {
     required this.itemCount,
     required this.previewImages,
     required this.createdAt,
+    this.profileIds = const [],
   });
 
   factory Collection.fromJson(Map<String, dynamic> json) {
@@ -27,6 +28,8 @@ class Collection {
       previewImages: (json['previewImages'] as List<dynamic>? ?? const [])
           .cast<String>(),
       createdAt: DateTime.parse(json['createdAt'] as String),
+      profileIds: (json['profileIds'] as List<dynamic>? ?? const [])
+          .cast<String>(),
     );
   }
 
@@ -39,6 +42,7 @@ class Collection {
   final int itemCount;
   final List<String> previewImages;
   final DateTime createdAt;
+  final List<String> profileIds;
 }
 
 /// `GET /collections/:id` response — a collection plus its items.
@@ -51,6 +55,7 @@ class CollectionDetail {
     required this.summary,
     required this.summaryUpdatedAt,
     required this.items,
+    this.profileIds = const [],
   });
 
   factory CollectionDetail.fromJson(Map<String, dynamic> json) {
@@ -66,6 +71,8 @@ class CollectionDetail {
       items: (json['items'] as List<dynamic>)
           .map((e) => SavedUrl.fromJson(e as Map<String, dynamic>))
           .toList(),
+      profileIds: (json['profileIds'] as List<dynamic>? ?? const [])
+          .cast<String>(),
     );
   }
 
@@ -76,6 +83,7 @@ class CollectionDetail {
   final String? summary;
   final DateTime? summaryUpdatedAt;
   final List<SavedUrl> items;
+  final List<String> profileIds;
 }
 
 /// `POST /collections/:id/summarize` response.

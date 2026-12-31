@@ -4,18 +4,13 @@ import 'package:flutter/material.dart' show Scaffold;
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
-import '../../core/auth/clerk_token_provider.dart';
+import '../../core/auth/hazy_auth.dart';
 import '../../core/localization/app_strings.dart';
 import '../../widgets/loading_view.dart';
 
-/// Shown at `/splash` while Clerk's SDK fetches its environment/client
-/// (see [ClerkAuthBridge.maybeState]) — go_router's redirect moves away
-/// from this route automatically once that resolves.
-///
-/// The SDK retries a failed fetch on its own every 10s, but sitting on a
-/// bare spinner with no feedback for a network blip is a bad experience,
-/// so after a timeout this surfaces a retry affordance instead of hanging
-/// forever with no explanation.
+/// Shown briefly at `/splash` while [HazyAuthBridge.initialize] restores any
+/// persisted Connect with Hazy token — `go_router`'s redirect leaves this
+/// route automatically once initialization completes.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -24,7 +19,7 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen> {
-  static const _timeout = Duration(seconds: 12);
+  static const _timeout = Duration(seconds: 6);
 
   Timer? _timer;
   bool _timedOut = false;
@@ -34,6 +29,9 @@ class _SplashScreenState extends State<SplashScreen> {
   void initState() {
     super.initState();
     _armTimer();
+    if (!HazyAuthBridge.isInitialized) {
+      HazyAuthBridge.initialize();
+    }
   }
 
   void _armTimer() {
@@ -46,7 +44,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
   Future<void> _retry() async {
     setState(() => _isRetrying = true);
-    await ClerkAuthBridge.retryInitialization();
+    await HazyAuthBridge.initialize();
     if (!mounted) return;
     setState(() => _isRetrying = false);
     _armTimer();

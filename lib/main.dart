@@ -1,10 +1,9 @@
-import 'package:clerk_flutter/clerk_flutter.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
-import 'core/auth/clerk_token_provider.dart';
+import 'core/auth/hazy_auth.dart';
 import 'core/config/app_config.dart';
 import 'core/localization/app_locale_provider.dart';
 import 'core/localization/app_strings.dart';
@@ -15,7 +14,10 @@ import 'features/share_intake/share_intake_listener.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await initializeDateFormatting('ja');
+  await Future.wait([
+    initializeDateFormatting('ja'),
+    HazyAuthBridge.initialize(),
+  ]);
   runApp(const ProviderScope(child: HazyApp()));
 }
 
@@ -48,25 +50,17 @@ class HazyApp extends ConsumerWidget {
       );
     }
 
-    return ClerkAuth(
-      config: ClerkAuthConfig(publishableKey: AppConfig.clerkPublishableKey),
-      child: Builder(
-        builder: (context) {
-          ClerkAuthBridge.attach(ClerkAuth.of(context, listen: false));
-          return AppStringsScope(
-            locale: locale,
-            child: ShareIntakeListener(
-              child: ShadApp.router(
-                title: 'Hazy',
-                theme: _theme(Brightness.light),
-                darkTheme: _theme(Brightness.dark),
-                themeMode: themeMode,
-                debugShowCheckedModeBanner: false,
-                routerConfig: appRouter,
-              ),
-            ),
-          );
-        },
+    return AppStringsScope(
+      locale: locale,
+      child: ShareIntakeListener(
+        child: ShadApp.router(
+          title: 'Hazy',
+          theme: _theme(Brightness.light),
+          darkTheme: _theme(Brightness.dark),
+          themeMode: themeMode,
+          debugShowCheckedModeBanner: false,
+          routerConfig: appRouter,
+        ),
       ),
     );
   }

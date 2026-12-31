@@ -7,8 +7,10 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/localization/app_strings.dart';
+import '../../core/providers.dart';
 import '../../models/saved_url.dart';
 import '../../widgets/error_view.dart';
+import '../../widgets/export_sheet.dart';
 import '../../widgets/loading_view.dart';
 import '../library/library_providers.dart';
 import 'add_to_collection_sheet.dart';
@@ -48,6 +50,21 @@ class ItemDetailScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(s.itemAppBarTitle),
         actions: [
+          ShadIconButton.ghost(
+            icon: const Icon(LucideIcons.download),
+            onPressed: () {
+              final api = ref.read(apiClientProvider);
+              showExportSheet(
+                context,
+                title: s.exportTitle,
+                formats: const [
+                  (value: 'md', label: 'Markdown'),
+                  (value: 'json', label: 'JSON'),
+                ],
+                load: (format) => api.exportItem(itemId, format: format),
+              );
+            },
+          ),
           ShadIconButton.ghost(
             icon: const Icon(LucideIcons.folderOpen),
             onPressed: () => showAddToCollectionSheet(context, ref, itemId),

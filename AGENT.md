@@ -10,8 +10,10 @@ consumes the contract documented in
 the brief this app was built from; keep it in sync if the backend contract
 changes) as-is.
 
-Read that file before changing any networking or data-model code — it's
-the source of truth for every endpoint, DTO shape, and error code.
+Read that file and [`docs/hazy-info.md`](docs/hazy-info.md) before changing
+any networking, authentication, or data-model code — `docs/hazy-info.md` is
+the latest reference for the Better Auth / Connect with Hazy backend,
+multi-profile support, endpoints, and DTOs.
 
 ## Current status
 
@@ -44,27 +46,24 @@ environment; only Android has been run.
 
 ## Running
 
+Defaults point to the deployed Hazy production services
+(`https://api.hz.nknighta.me/v1` and `https://hz.nknighta.me`). Override
+them with `--dart-define` or `--dart-define-from-file=.env.local`:
+
 ```bash
 flutter run --dart-define-from-file=.env.local
 ```
 
-(`.env.local` already has real values — see above. `.gitignore` excludes
-every `.env*` file except `.env.example`.) Or, without a local env file:
+Or without a local env file:
 
 ```bash
 flutter run \
   --dart-define=HAZY_API_BASE_URL=https://your-host/v1 \
-  --dart-define=CLERK_PUBLISHABLE_KEY=pk_...
+  --dart-define=HAZY_WEB_APP_URL=https://your-spa-host
 ```
 
-Without both defines, the app shows a "not configured" screen instead of
-touching the Clerk SDK (`lib/features/auth/config_gate_screen.dart`) —
-this is intentional, not a bug, so the app never crashes on a missing key.
-
-For the Android emulator against a local `apps/api` dev server (`bun run
-dev`, port 8787), the default `HAZY_API_BASE_URL`
-(`http://10.0.2.2:8787/v1`) already points at the host machine's loopback
-— you only need to supply the Clerk key in that case.
+For the Android emulator against a local `apps/api` dev server (port 8787),
+pass `--dart-define=HAZY_API_BASE_URL=http://10.0.2.2:8787/v1`.
 
 ## Architecture
 
@@ -129,14 +128,17 @@ Features, matching the backend brief's suggested build order: `auth`,
   during configuration. If this breaks again after an SDK/plugin upgrade,
   re-check whether AGP's finalization order changed rather than adding a
   third nesting level blindly.
-- **Auth**: `clerk_flutter`'s prebuilt `ClerkAuthentication()` widget
-  handles sign-in/sign-up — do not hand-build auth forms. `ClerkAuthState`
-  (from `ClerkAuth.of(context)`) is a `ChangeNotifier`
-  (`ClerkAuthState extends clerk.Auth with ChangeNotifier`), so
-  `lib/core/auth/clerk_token_provider.dart`'s `ClerkAuthBridge` uses it
-  directly as go_router's `refreshListenable` for auth redirects, and pulls
-  `.sessionToken()` (`Future<SessionToken>`, `.jwt` is the string) for the
-  `Authorization: Bearer` header on every API call.
+- **Auth (Connect with Hazy / PKCE S256)**: Replaced Clerk with the
+  Connect with Hazy flow documented in `docs/hazy-info.md` §2.
+  `lib/core/auth/hazy_auth.dart` runs a loopback HTTP callback
+  (`http://127.0.0.1:<port>/callback`), opens `{webAppUrl}/connector/add`,
+  exchanges the one-time code via `POST /v1/connect/token`, and persists the
+  resulting `hz_...` bearer token in `SharedPreferences`. Users can also
+  paste an existing `hz_...` token directly on `SignInScreen`.
+- **Multi-profile**: `lib/core/profile/profile_provider.dart` stores the
+  active profile ID and `apiClientProvider` watches it so `ApiClient` sends
+  `X-Hazy-Profile-Id` and profile-scoped screens refresh automatically when
+  switching profiles in Settings.
 - **Error handling contract**: every `/v1/**` response is `{ data }` or
   `{ error: { code, message, details } }` — `ApiClient` always branches on
   that envelope, never on HTTP status alone, and throws `ApiException`

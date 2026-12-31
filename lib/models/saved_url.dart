@@ -44,6 +44,7 @@ class SavedUrl {
     required this.createdAt,
     required this.updatedAt,
     required this.readLaterStatus,
+    this.profileIds = const [],
   });
 
   factory SavedUrl.fromJson(Map<String, dynamic> json) {
@@ -67,6 +68,8 @@ class SavedUrl {
       readLaterStatus: ReadLaterStatus.fromJson(
         json['readLaterStatus'] as String?,
       ),
+      profileIds: (json['profileIds'] as List<dynamic>? ?? const [])
+          .cast<String>(),
     );
   }
 
@@ -86,6 +89,7 @@ class SavedUrl {
   final DateTime createdAt;
   final DateTime updatedAt;
   final ReadLaterStatus? readLaterStatus;
+  final List<String> profileIds;
 
   SavedUrl copyWith({
     String? title,
@@ -95,6 +99,7 @@ class SavedUrl {
     FetchStatus? fetchStatus,
     String? fetchError,
     ReadLaterStatus? readLaterStatus,
+    List<String>? profileIds,
   }) {
     return SavedUrl(
       id: id,
@@ -113,6 +118,7 @@ class SavedUrl {
       createdAt: createdAt,
       updatedAt: updatedAt,
       readLaterStatus: readLaterStatus ?? this.readLaterStatus,
+      profileIds: profileIds ?? this.profileIds,
     );
   }
 

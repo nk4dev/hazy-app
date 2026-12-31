@@ -1,14 +1,18 @@
-import 'package:flutter/material.dart' show Scaffold, AppBar, ListView, ListTile, ThemeMode;
+import 'package:flutter/material.dart'
+    show Scaffold, AppBar, ListView, ListTile, ThemeMode, IconButton, VisualDensity;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
-import '../../core/auth/clerk_token_provider.dart';
+import '../../core/auth/hazy_auth.dart';
 import '../../core/localization/app_strings.dart';
+import '../../core/offline/offline_mode.dart';
+import '../../core/profile/profile_provider.dart';
 import '../../core/theme/theme_mode_provider.dart';
 import '../../models/user_me.dart';
 import '../../widgets/error_view.dart';
 import '../../widgets/loading_view.dart';
+import '../notes/notes_providers.dart';
 import 'settings_providers.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -34,18 +38,26 @@ class SettingsScreen extends ConsumerWidget {
 }
 
 class _SectionHeader extends StatelessWidget {
-  const _SectionHeader(this.title);
+  const _SectionHeader(this.title, {this.trailing});
 
   final String title;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
     final theme = ShadTheme.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-      child: Text(
-        title,
-        style: theme.textTheme.small.copyWith(fontWeight: FontWeight.w600),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              title,
+              style: theme.textTheme.small.copyWith(fontWeight: FontWeight.w600),
+            ),
+          ),
+          if (trailing != null) trailing!,
+        ],
       ),
     );
   }
@@ -88,6 +100,162 @@ class _SettingSwitchRow extends StatelessWidget {
   }
 }
 
+class _ProfilesSection extends ConsumerWidget {
+  const _ProfilesSection();
+
+  Future<void> _showCreateDialog(BuildContext context, WidgetRef ref) async {
+    final controller = TextEditingController();
+    final s = AppStrings.of(context);
+    final name = await showShadDialog<String>(
+      context: context,
+      builder: (dialogContext) => ShadDialog(
+        title: Text(s.newProfile),
+        actions: [
+          ShadButton.outline(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(s.cancel),
+          ),
+          ShadButton(
+            onPressed: () =>
+                Navigator.of(dialogContext).pop(controller.text.trim()),
+            child: Text(s.create),
+          ),
+        ],
+        child: ShadInput(
+          controller: controller,
+          placeholder: Text(s.profileNamePlaceholder),
+          autofocus: true,
+        ),
+      ),
+    );
+    controller.dispose();
+    if (name == null || name.isEmpty) return;
+    final created = await ref.read(profilesProvider.notifier).create(name);
+    await ref.read(activeProfileIdProvider.notifier).setProfileId(created.id);
+  }
+
+  Future<void> _confirmDelete(
+    BuildContext context,
+    WidgetRef ref,
+    String id,
+    String name,
+  ) async {
+    final s = AppStrings.of(context);
+    final confirmed = await showShadDialog<bool>(
+      context: context,
+      builder: (dialogContext) => ShadDialog.alert(
+        title: Text(s.deleteProfileConfirmTitle),
+        description: Text(name),
+        actions: [
+          ShadButton.outline(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(s.cancel),
+          ),
+          ShadButton.destructive(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(s.delete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      await ref.read(profilesProvider.notifier).delete(id);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = AppStrings.of(context);
+    final theme = ShadTheme.of(context);
+    final profilesState = ref.watch(profilesProvider);
+    final activeId = ref.watch(activeProfileIdProvider);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _SectionHeader(
+          s.profilesSection,
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ShadIconButton.ghost(
+                icon: const Icon(LucideIcons.refreshCw, size: 16),
+                onPressed: () => ref.read(profilesProvider.notifier).refresh(),
+              ),
+              ShadButton.ghost(
+                onPressed: () => _showCreateDialog(context, ref),
+                leading: const Icon(LucideIcons.plus, size: 16),
+                child: Text(s.newProfile),
+              ),
+            ],
+          ),
+        ),
+        switch (profilesState) {
+          AsyncData(:final value) => Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: ShadRadioGroup<String>(
+                key: ValueKey(activeId ?? ''),
+                initialValue: activeId ?? '',
+                onChanged: (selected) {
+                  if (selected == null) return;
+                  ref.read(activeProfileIdProvider.notifier).setProfileId(
+                        selected.isEmpty ? null : selected,
+                      );
+                },
+                items: [
+                  ShadRadio(value: '', label: Text(s.defaultProfile)),
+                  for (final profile in value)
+                    ShadRadio(
+                      value: profile.id,
+                      label: Row(
+                        children: [
+                          Expanded(child: Text(profile.name)),
+                          if (value.length > 1)
+                            IconButton(
+                              visualDensity: VisualDensity.compact,
+                              icon: const Icon(LucideIcons.trash2, size: 16),
+                              onPressed: () => _confirmDelete(
+                                context,
+                                ref,
+                                profile.id,
+                                profile.name,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          AsyncError(:final error) => Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${s.couldNotLoadProfiles}\n$error',
+                    style: theme.textTheme.muted,
+                  ),
+                  const SizedBox(height: 8),
+                  ShadButton.outline(
+                    onPressed: () =>
+                        ref.read(profilesProvider.notifier).refresh(),
+                    leading: const Icon(LucideIcons.refreshCw, size: 14),
+                    child: Text(s.retry),
+                  ),
+                ],
+              ),
+            ),
+          _ => const Padding(
+              padding: EdgeInsets.all(16),
+              child: LoadingView(),
+            ),
+        },
+      ],
+    );
+  }
+}
+
 class _SettingsBody extends ConsumerWidget {
   const _SettingsBody({required this.me});
 
@@ -107,6 +275,22 @@ class _SettingsBody extends ConsumerWidget {
           leading: const Icon(LucideIcons.circleUser),
           title: Text(me.displayName ?? me.email ?? s.signedInFallback),
           subtitle: me.email != null ? Text(me.email!) : null,
+        ),
+        const ShadSeparator.horizontal(),
+        const _ProfilesSection(),
+        const ShadSeparator.horizontal(),
+        _SectionHeader(s.offlineSection),
+        _SettingSwitchRow(
+          title: s.offlineMode,
+          subtitle: s.offlineModeSubtitle,
+          value: ref.watch(offlineModeProvider),
+          onChanged: (checked) async {
+            await ref.read(offlineModeProvider.notifier).setEnabled(checked);
+            if (!checked) {
+              ref.read(networkOfflineProvider.notifier).setOffline(false);
+              ref.read(notesProvider.notifier).syncInBackground();
+            }
+          },
         ),
         const ShadSeparator.horizontal(),
         _SectionHeader(s.appearanceSection),
@@ -175,7 +359,13 @@ class _SettingsBody extends ConsumerWidget {
           child: ShadButton.outline(
             width: double.infinity,
             leading: const Icon(LucideIcons.logOut),
-            onPressed: () => ClerkAuthBridge.maybeState?.signOut(),
+            onPressed: () async {
+              await ref
+                  .read(activeProfileIdProvider.notifier)
+                  .setProfileId(null);
+              ref.invalidate(profilesProvider);
+              await HazyAuthBridge.signOut();
+            },
             child: Text(s.signOut),
           ),
         ),

@@ -33,6 +33,7 @@ abstract class AppStrings {
   String get navLibrary;
   String get navReadLater;
   String get navSearch;
+  String get navNotes;
   String get navAsk;
   String get navSettings;
 
@@ -132,6 +133,47 @@ abstract class AppStrings {
 
   // Sign in
   String get signInToHazy;
+  String get connectSubtitle;
+  String get connectWithHazy;
+  String get connectingWaitingForBrowser;
+  String get cancelConnection;
+  String get orPasteToken;
+  String get apiTokenPlaceholder;
+  String get connectWithToken;
+  String get invalidTokenError;
+  String get connectFailed;
+
+  // Profiles
+  String get profilesSection;
+  String get defaultProfile;
+  String get newProfile;
+  String get profileNamePlaceholder;
+  String get couldNotLoadProfiles;
+  String get deleteProfileConfirmTitle;
+
+  // Notes & Export
+  String get notesTitle;
+  String get newNote;
+  String get editNote;
+  String get emptyNotesTitle;
+  String get emptyNotesSubtitle;
+  String get noteStatusLabel;
+  String get noteStatusDraft;
+  String get noteStatusDone;
+  String get noteBodyPlaceholder;
+  String get pendingSync;
+  String get savedLocallySyncing;
+  String get deleteNoteConfirmTitle;
+  String get exportTitle;
+  String get copy;
+  String get copiedToClipboard;
+  String get exportFailed;
+
+  // Offline mode
+  String get offlineSection;
+  String get offlineMode;
+  String get offlineModeSubtitle;
+  String get offlineBanner;
 
   // Error view
   String get aiKeyNotConfigured;
@@ -166,6 +208,8 @@ class EnStrings extends AppStrings {
   String get navReadLater => 'Read later';
   @override
   String get navSearch => 'Search';
+  @override
+  String get navNotes => 'Notes';
   @override
   String get navAsk => 'Ask';
   @override
@@ -339,6 +383,83 @@ class EnStrings extends AppStrings {
 
   @override
   String get signInToHazy => 'Sign in to Hazy';
+  @override
+  String get connectSubtitle =>
+      'Approve Hazy Mobile in your browser using Connect with Hazy (PKCE), or paste an existing API token.';
+  @override
+  String get connectWithHazy => 'Connect with Hazy';
+  @override
+  String get connectingWaitingForBrowser =>
+      'Waiting for approval in your browser…';
+  @override
+  String get cancelConnection => 'Cancel connection';
+  @override
+  String get orPasteToken => 'Or paste an API token (hz_…)';
+  @override
+  String get apiTokenPlaceholder => 'hz_...';
+  @override
+  String get connectWithToken => 'Use token';
+  @override
+  String get invalidTokenError => 'Enter a valid API token.';
+  @override
+  String get connectFailed => 'Could not connect to Hazy. Please try again.';
+
+  @override
+  String get profilesSection => 'Profiles';
+  @override
+  String get defaultProfile => 'Default profile';
+  @override
+  String get newProfile => 'New profile';
+  @override
+  String get profileNamePlaceholder => 'Profile name';
+  @override
+  String get couldNotLoadProfiles => 'Could not load profiles.';
+  @override
+  String get deleteProfileConfirmTitle => 'Delete this profile?';
+
+  @override
+  String get notesTitle => 'Notes';
+  @override
+  String get newNote => 'New note';
+  @override
+  String get editNote => 'Edit note';
+  @override
+  String get emptyNotesTitle => 'No notes yet';
+  @override
+  String get emptyNotesSubtitle =>
+      'Notes are saved locally first and synced in the background.';
+  @override
+  String get noteStatusLabel => 'Status';
+  @override
+  String get noteStatusDraft => 'Draft';
+  @override
+  String get noteStatusDone => 'Done';
+  @override
+  String get noteBodyPlaceholder => 'Write your note…';
+  @override
+  String get pendingSync => 'Pending sync';
+  @override
+  String get savedLocallySyncing => 'Saved locally. Syncing in the background…';
+  @override
+  String get deleteNoteConfirmTitle => 'Delete this note?';
+  @override
+  String get exportTitle => 'Export';
+  @override
+  String get copy => 'Copy';
+  @override
+  String get copiedToClipboard => 'Copied to clipboard';
+  @override
+  String get exportFailed => 'Could not generate export.';
+
+  @override
+  String get offlineSection => 'Offline';
+  @override
+  String get offlineMode => 'Offline mode';
+  @override
+  String get offlineModeSubtitle =>
+      'Use cached library & collections; notes stay local until online.';
+  @override
+  String get offlineBanner => 'Offline mode — showing cached data & saving notes locally.';
 
   @override
   String get aiKeyNotConfigured =>
@@ -379,6 +500,8 @@ class JaStrings extends AppStrings {
   String get navReadLater => 'あとで読む';
   @override
   String get navSearch => '検索';
+  @override
+  String get navNotes => 'ノート';
   @override
   String get navAsk => '質問';
   @override
@@ -551,6 +674,82 @@ class JaStrings extends AppStrings {
 
   @override
   String get signInToHazy => 'Hazyにサインイン';
+  @override
+  String get connectSubtitle =>
+      'ブラウザで Connect with Hazy（PKCE）を承認するか、既存のAPIトークンを貼り付けて接続します。';
+  @override
+  String get connectWithHazy => 'Connect with Hazy';
+  @override
+  String get connectingWaitingForBrowser => 'ブラウザでの承認を待っています…';
+  @override
+  String get cancelConnection => '接続をキャンセル';
+  @override
+  String get orPasteToken => 'またはAPIトークン（hz_…）を貼り付け';
+  @override
+  String get apiTokenPlaceholder => 'hz_...';
+  @override
+  String get connectWithToken => 'トークンで接続';
+  @override
+  String get invalidTokenError => '有効なAPIトークンを入力してください。';
+  @override
+  String get connectFailed => 'Hazyへの接続に失敗しました。もう一度お試しください。';
+
+  @override
+  String get profilesSection => 'プロファイル';
+  @override
+  String get defaultProfile => 'デフォルトプロファイル';
+  @override
+  String get newProfile => '新しいプロファイル';
+  @override
+  String get profileNamePlaceholder => 'プロファイル名';
+  @override
+  String get couldNotLoadProfiles => 'プロファイルを読み込めませんでした。';
+  @override
+  String get deleteProfileConfirmTitle => 'このプロファイルを削除しますか?';
+
+  @override
+  String get notesTitle => 'ノート';
+  @override
+  String get newNote => '新しいノート';
+  @override
+  String get editNote => 'ノートを編集';
+  @override
+  String get emptyNotesTitle => 'ノートがまだありません';
+  @override
+  String get emptyNotesSubtitle =>
+      'ノートはまずローカルに保存され、バックグラウンドでサーバーと同期されます。';
+  @override
+  String get noteStatusLabel => 'ステータス';
+  @override
+  String get noteStatusDraft => '下書き';
+  @override
+  String get noteStatusDone => '完了';
+  @override
+  String get noteBodyPlaceholder => 'ノートを入力…';
+  @override
+  String get pendingSync => '未同期';
+  @override
+  String get savedLocallySyncing => 'ローカルに保存しました。バックグラウンドで同期中…';
+  @override
+  String get deleteNoteConfirmTitle => 'このノートを削除しますか?';
+  @override
+  String get exportTitle => 'エクスポート';
+  @override
+  String get copy => 'コピー';
+  @override
+  String get copiedToClipboard => 'クリップボードにコピーしました';
+  @override
+  String get exportFailed => 'エクスポートの生成に失敗しました。';
+
+  @override
+  String get offlineSection => 'オフライン';
+  @override
+  String get offlineMode => 'オフラインモード';
+  @override
+  String get offlineModeSubtitle =>
+      'キャッシュ済みのライブラリ・コレクションを表示し、ノートはローカル保存して解除後に同期します。';
+  @override
+  String get offlineBanner => 'オフライン中 — キャッシュを表示し、ノートはローカルに保存されます。';
 
   @override
   String get aiKeyNotConfigured =>
