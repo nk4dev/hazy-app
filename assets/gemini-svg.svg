@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    
+    <radialGradient id="hazy-aura" cx="45%" cy="40%" r="55%">
+      <stop offset="0%" stop-color="#7856ff" stop-opacity="0.45" />
+      <stop offset="55%" stop-color="#4e2fd9" stop-opacity="0.15" />
+      <stop offset="100%" stop-color="#0a0021" stop-opacity="0" />
+    </radialGradient>
+
+    <radialGradient id="hazy-cyan-aura" cx="72%" cy="72%" r="42%">
+      <stop offset="0%" stop-color="#60efff" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#0a0021" stop-opacity="0" />
+    </radialGradient>
+
+    
+    <linearGradient id="mid-card-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8b6eff" stop-opacity="0.88" />
+      <stop offset="100%" stop-color="#4527c2" stop-opacity="0.72" />
+    </linearGradient>
+
+    
+    <linearGradient id="front-glass-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.24" />
+      <stop offset="50%" stop-color="#a690ff" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#7856ff" stop-opacity="0.06" />
+    </linearGradient>
+
+    
+    <linearGradient id="front-glass-stroke" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.68" />
+      <stop offset="55%" stop-color="#d4c9ff" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#60efff" stop-opacity="0.35" />
+    </linearGradient>
+  </defs>
+
+  
+  <rect width="128" height="128" rx="28" fill="#0a0021" />
+
+  
+  <rect width="128" height="128" rx="28" fill="url(#hazy-aura)" />
+  <rect width="128" height="128" rx="28" fill="url(#hazy-cyan-aura)" />
+
+  
+  <rect x="22" y="24" width="56" height="60" rx="14" fill="#3c2299" opacity="0.48" transform="rotate(-10 50 54)" />
+
+  
+  <rect x="32" y="30" width="58" height="64" rx="14" fill="url(#mid-card-grad)" transform="rotate(-4 61 62)" />
+
+  
+  <rect x="42" y="36" width="62" height="66" rx="14" fill="url(#front-glass-fill)" stroke="url(#front-glass-stroke)" stroke-width="2" />
+
+  
+  <rect x="55" y="54" width="22" height="6" rx="3" fill="#ffffff" opacity="0.92" />
+  <rect x="55" y="67" width="36" height="5" rx="2.5" fill="#e2dcff" opacity="0.65" />
+  <rect x="55" y="79" width="26" height="5" rx="2.5" fill="#d0c6ff" opacity="0.45" />
+</svg>

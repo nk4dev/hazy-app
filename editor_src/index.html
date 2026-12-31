@@ -7,6 +7,30 @@
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
     />
     <title>Hazy Note Editor</title>
+    <script>
+      (function () {
+        var dark = false;
+        try {
+          dark =
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches;
+        } catch (_) {}
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+        document.documentElement.style.backgroundColor = dark ? '#09090b' : '#ffffff';
+      })();
+    </script>
+    <style>
+      html[data-theme='dark'],
+      html[data-theme='dark'] body {
+        background: #09090b;
+        color: #f4f4f5;
+      }
+      html[data-theme='light'],
+      html[data-theme='light'] body {
+        background: #ffffff;
+        color: #18181b;
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>

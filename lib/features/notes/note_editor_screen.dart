@@ -85,7 +85,11 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
       final type = decoded['type'] as String?;
 
       if (type == 'ready') {
-        _editorReady = true;
+        if (mounted) {
+          setState(() => _editorReady = true);
+        } else {
+          _editorReady = true;
+        }
         _pushInitialDocIfReady();
         return;
       }
@@ -130,11 +134,15 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
   }
 
   void _syncTheme(Brightness brightness) {
-    if (!_editorReady) return;
     final themeName = brightness == Brightness.dark ? 'dark' : 'light';
     if (_lastTheme == themeName) return;
     _lastTheme = themeName;
-    _controller.runJavaScript('window.HazyNoteEditor?.setTheme("$themeName");');
+    final bgColor =
+        brightness == Brightness.dark ? const Color(0xFF09090B) : const Color(0xFFFFFFFF);
+    _controller.setBackgroundColor(bgColor);
+    if (_editorReady) {
+      _controller.runJavaScript('window.HazyNoteEditor?.setTheme("$themeName");');
+    }
   }
 
   Future<void> _requestLatestSnapshot() async {
@@ -304,7 +312,23 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
             ),
           Expanded(
             child: _noteLoaded
-                ? WebViewWidget(controller: _controller)
+                ? ColoredBox(
+                    color: theme.brightness == Brightness.dark
+                        ? const Color(0xFF09090B)
+                        : const Color(0xFFFFFFFF),
+                    child: Stack(
+                      children: [
+                        WebViewWidget(controller: _controller),
+                        if (!_editorReady)
+                          ColoredBox(
+                            color: theme.brightness == Brightness.dark
+                                ? const Color(0xFF09090B)
+                                : const Color(0xFFFFFFFF),
+                            child: const LoadingView(),
+                          ),
+                      ],
+                    ),
+                  )
                 : const LoadingView(),
           ),
         ],

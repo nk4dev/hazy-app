@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512">
+  <!-- Bottom-left triangle -->
+  <polygon points="31,49 10,85 50,85" fill="#B5ABFC"/>
+  <!-- Bottom-right triangle -->
+  <polygon points="69,49 50,85 90,85" fill="#7A6CC9"/>
+  <!-- Top triangle -->
+  <polygon points="50,12 29,48 71,48" fill="#9184D9"/>
+  <!-- Center inverted triangle frame -->
+  <polygon points="27,46 73,46 50,88" fill="#9184D9"/>
+  <polygon points="35,51 65,51 50,78" fill="#FFFFFF"/>
+</svg>

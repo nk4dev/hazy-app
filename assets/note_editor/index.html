@@ -7,6 +7,30 @@
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
     />
     <title>Hazy Note Editor</title>
+    <script>
+      (function () {
+        var dark = false;
+        try {
+          dark =
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches;
+        } catch (_) {}
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+        document.documentElement.style.backgroundColor = dark ? '#09090b' : '#ffffff';
+      })();
+    </script>
+    <style>
+      html[data-theme='dark'],
+      html[data-theme='dark'] body {
+        background: #09090b;
+        color: #f4f4f5;
+      }
+      html[data-theme='light'],
+      html[data-theme='light'] body {
+        background: #ffffff;
+        color: #18181b;
+      }
+    </style>
     <script type="module" crossorigin>var O2=Object.defineProperty;var C2=(c,n,a)=>n in c?O2(c,n,{enumerable:!0,configurable:!0,writable:!0,value:a}):c[n]=a;var x2=(c,n)=>()=>(n||c((n={exports:{}}).exports,n),n.exports);var rt=(c,n,a)=>C2(c,typeof n!="symbol"?n+"":n,a);var q4=x2((xl,ql)=>{(function(){const n=document.createElement("link").relList;if(n&&n.supports&&n.supports("modulepreload"))return;for(const o of document.querySelectorAll('link[rel="modulepreload"]'))u(o);new MutationObserver(o=>{for(const f of o)if(f.type==="childList")for(const g of f.addedNodes)g.tagName==="LINK"&&g.rel==="modulepreload"&&u(g)}).observe(document,{childList:!0,subtree:!0});function a(o){const f={};return o.integrity&&(f.integrity=o.integrity),o.referrerPolicy&&(f.referrerPolicy=o.referrerPolicy),o.crossOrigin==="use-credentials"?f.credentials="include":o.crossOrigin==="anonymous"?f.credentials="omit":f.credentials="same-origin",f}function u(o){if(o.ep)return;o.ep=!0;const f=a(o);fetch(o.href,f)}})();var ta=typeof globalThis<"u"?globalThis:typeof window<"u"?window:typeof global<"u"?global:typeof self<"u"?self:{};function md(c){return c&&c.__esModule&&Object.prototype.hasOwnProperty.call(c,"default")?c.default:c}var Oh={exports:{}},tr={};/**
  * @license React
  * react-jsx-runtime.production.js

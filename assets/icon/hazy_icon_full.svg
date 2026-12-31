@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="1024" height="1024">
+  <defs>
+    <radialGradient id="bg-aura" cx="42%" cy="38%" r="60%">
+      <stop offset="0%" stop-color="#2a1666" stop-opacity="0.85" />
+      <stop offset="65%" stop-color="#0a0021" stop-opacity="1" />
+      <stop offset="100%" stop-color="#050012" stop-opacity="1" />
+    </radialGradient>
+    <linearGradient id="fg-mid-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8b6eff" stop-opacity="0.92" />
+      <stop offset="100%" stop-color="#4527c2" stop-opacity="0.78" />
+    </linearGradient>
+    <linearGradient id="fg-glass-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.26" />
+      <stop offset="55%" stop-color="#a690ff" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#7856ff" stop-opacity="0.08" />
+    </linearGradient>
+    <linearGradient id="fg-glass-stroke" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.78" />
+      <stop offset="55%" stop-color="#d4c9ff" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#60efff" stop-opacity="0.45" />
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg-aura)" />
+  <g transform="translate(12, 12) scale(0.8125)">
+    <rect x="24" y="26" width="54" height="58" rx="13" fill="#3c2299" opacity="0.52" transform="rotate(-9 51 55)" />
+    <rect x="34" y="32" width="56" height="62" rx="13" fill="url(#fg-mid-grad)" transform="rotate(-4 62 63)" />
+    <rect x="44" y="38" width="58" height="62" rx="13" fill="url(#fg-glass-fill)" stroke="url(#fg-glass-stroke)" stroke-width="2.2" />
+    <rect x="56" y="54" width="21" height="5.5" rx="2.75" fill="#ffffff" opacity="0.94" />
+    <rect x="56" y="66" width="34" height="4.8" rx="2.4" fill="#e2dcff" opacity="0.7" />
+    <rect x="56" y="77" width="24" height="4.8" rx="2.4" fill="#d0c6ff" opacity="0.5" />
+  </g>
+</svg>
