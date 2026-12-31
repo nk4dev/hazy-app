@@ -39,11 +39,6 @@ Future<void> showAddToCollectionSheet(
                           await api.addItemToCollection(collection.id, savedUrlId);
                           if (context.mounted) {
                             Navigator.of(context).pop();
-                            ShadToaster.of(context).show(
-                              ShadToast(
-                                description: Text(s.addedTo(collection.name)),
-                              ),
-                            );
                           }
                         },
                       ),

@@ -21,8 +21,10 @@ class ApiClient {
   ApiClient({
     required Future<String?> Function() getToken,
     String? Function()? getProfileId,
+    void Function(bool isOnline)? onConnectivityChanged,
   })  : _getToken = getToken,
         _getProfileId = getProfileId,
+        _onConnectivityChanged = onConnectivityChanged,
         _dio = Dio(
           BaseOptions(
             baseUrl: AppConfig.normalizedApiBaseUrl,
@@ -47,6 +49,23 @@ class ApiClient {
           }
           handler.next(options);
         },
+        onResponse: (response, handler) {
+          _onConnectivityChanged?.call(true);
+          handler.next(response);
+        },
+        onError: (error, handler) {
+          if (error.response != null) {
+            // Reached the server even though it returned an HTTP error status.
+            _onConnectivityChanged?.call(true);
+          } else if (error.type == DioExceptionType.connectionError ||
+              error.type == DioExceptionType.connectionTimeout ||
+              error.type == DioExceptionType.sendTimeout ||
+              error.type == DioExceptionType.receiveTimeout ||
+              error.type == DioExceptionType.unknown) {
+            _onConnectivityChanged?.call(false);
+          }
+          handler.next(error);
+        },
       ),
     );
   }
@@ -54,6 +73,7 @@ class ApiClient {
   final Dio _dio;
   final Future<String?> Function() _getToken;
   final String? Function()? _getProfileId;
+  final void Function(bool isOnline)? _onConnectivityChanged;
 
   Future<Map<String, dynamic>> _unwrap(Future<Response> request) async {
     late final Response response;

@@ -45,6 +45,7 @@ class _ExportSheetContentState extends State<_ExportSheetContent> {
   late String _format;
   Future<String>? _future;
   String? _loadedContent;
+  bool _copied = false;
 
   @override
   void initState() {
@@ -69,9 +70,10 @@ class _ExportSheetContentState extends State<_ExportSheetContent> {
     if (content == null || content.isEmpty) return;
     await Clipboard.setData(ClipboardData(text: content));
     if (!mounted) return;
-    ShadToaster.of(context).show(
-      ShadToast(description: Text(AppStrings.of(context).copiedToClipboard)),
-    );
+    setState(() => _copied = true);
+    Future<void>.delayed(const Duration(milliseconds: 1500), () {
+      if (mounted) setState(() => _copied = false);
+    });
   }
 
   @override
@@ -91,8 +93,11 @@ class _ExportSheetContentState extends State<_ExportSheetContent> {
                 Expanded(child: Text(widget.title, style: theme.textTheme.h4)),
                 ShadButton.outline(
                   onPressed: _loadedContent == null ? null : _copy,
-                  leading: const Icon(LucideIcons.copy, size: 16),
-                  child: Text(s.copy),
+                  leading: Icon(
+                    _copied ? LucideIcons.check : LucideIcons.copy,
+                    size: 16,
+                  ),
+                  child: Text(_copied ? s.copiedToClipboard : s.copy),
                 ),
               ],
             ),

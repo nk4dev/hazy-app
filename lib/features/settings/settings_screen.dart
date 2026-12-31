@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart'
-    show Scaffold, AppBar, ListView, ListTile, ThemeMode, IconButton, VisualDensity;
+    show Scaffold, AppBar, ListView, ListTile, ThemeMode;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
@@ -193,35 +193,44 @@ class _ProfilesSection extends ConsumerWidget {
         switch (profilesState) {
           AsyncData(:final value) => Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: ShadRadioGroup<String>(
-                key: ValueKey(activeId ?? ''),
-                initialValue: activeId ?? '',
-                onChanged: (selected) {
-                  if (selected == null) return;
-                  ref.read(activeProfileIdProvider.notifier).setProfileId(
-                        selected.isEmpty ? null : selected,
-                      );
-                },
-                items: [
-                  ShadRadio(value: '', label: Text(s.defaultProfile)),
-                  for (final profile in value)
-                    ShadRadio(
-                      value: profile.id,
-                      label: Row(
-                        children: [
-                          Expanded(child: Text(profile.name)),
-                          if (value.length > 1)
-                            IconButton(
-                              visualDensity: VisualDensity.compact,
-                              icon: const Icon(LucideIcons.trash2, size: 16),
-                              onPressed: () => _confirmDelete(
-                                context,
-                                ref,
-                                profile.id,
-                                profile.name,
-                              ),
-                            ),
-                        ],
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ShadRadioGroup<String>(
+                    key: ValueKey(activeId ?? ''),
+                    initialValue: activeId ?? '',
+                    onChanged: (selected) {
+                      if (selected == null) return;
+                      ref.read(activeProfileIdProvider.notifier).setProfileId(
+                            selected.isEmpty ? null : selected,
+                          );
+                    },
+                    items: [
+                      ShadRadio(value: '', label: Text(s.defaultProfile)),
+                      for (final profile in value)
+                        ShadRadio(
+                          value: profile.id,
+                          label: Text(profile.name),
+                        ),
+                    ],
+                  ),
+                  if (value.length > 1 && activeId != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: ShadButton.outline(
+                        leading: const Icon(LucideIcons.trash2, size: 14),
+                        onPressed: () {
+                          final selected =
+                              value.where((p) => p.id == activeId).firstOrNull;
+                          if (selected == null) return;
+                          _confirmDelete(
+                            context,
+                            ref,
+                            selected.id,
+                            selected.name,
+                          );
+                        },
+                        child: Text(s.delete),
                       ),
                     ),
                 ],

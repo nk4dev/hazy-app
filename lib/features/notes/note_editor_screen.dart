@@ -160,7 +160,6 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
   Future<void> _save() async {
     if (_saving) return;
     setState(() => _saving = true);
-    final s = AppStrings.of(context);
     final notifier = ref.read(notesProvider.notifier);
 
     try {
@@ -192,9 +191,6 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
         await _controller.runJavaScript('window.HazyNoteEditor?.markSaved();');
       }
       if (!mounted) return;
-      ShadToaster.of(context).show(
-        ShadToast(description: Text(s.savedLocallySyncing)),
-      );
       context.pop();
     } finally {
       if (mounted) setState(() => _saving = false);

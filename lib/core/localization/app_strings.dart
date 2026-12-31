@@ -36,6 +36,7 @@ abstract class AppStrings {
   String get navNotes;
   String get navAsk;
   String get navSettings;
+  String get navMenu;
 
   // Library
   String get libraryTitle;
@@ -58,6 +59,9 @@ abstract class AppStrings {
   String get editDialogTitle;
   String get titleFieldPlaceholder;
   String get summaryFieldPlaceholder;
+  String get tagsLabel;
+  String get tagsFieldPlaceholder;
+  String get editTags;
   String get descriptionLabel;
   String get summaryLabel;
   String get noSummaryYet;
@@ -130,6 +134,9 @@ abstract class AppStrings {
   // Share intake
   String get saveToHazy;
   String get urlLabel;
+  String get saveAsLink;
+  String get saveAsNote;
+  String get noteBodyLabel;
 
   // Sign in
   String get signInToHazy;
@@ -214,6 +221,8 @@ class EnStrings extends AppStrings {
   String get navAsk => 'Ask';
   @override
   String get navSettings => 'Settings';
+  @override
+  String get navMenu => 'Menu';
 
   @override
   String get libraryTitle => 'Library';
@@ -250,6 +259,12 @@ class EnStrings extends AppStrings {
   String get titleFieldPlaceholder => 'Title';
   @override
   String get summaryFieldPlaceholder => 'Summary';
+  @override
+  String get tagsLabel => 'Tags';
+  @override
+  String get tagsFieldPlaceholder => 'design, flutter, reading (comma-separated)';
+  @override
+  String get editTags => 'Edit tags';
   @override
   String get descriptionLabel => 'Description';
   @override
@@ -380,6 +395,12 @@ class EnStrings extends AppStrings {
   String get saveToHazy => 'Save to Hazy';
   @override
   String get urlLabel => 'URL';
+  @override
+  String get saveAsLink => 'Link';
+  @override
+  String get saveAsNote => 'Note';
+  @override
+  String get noteBodyLabel => 'Memo';
 
   @override
   String get signInToHazy => 'Sign in to Hazy';
@@ -503,9 +524,11 @@ class JaStrings extends AppStrings {
   @override
   String get navNotes => 'ノート';
   @override
-  String get navAsk => '質問';
+  String get navAsk => '聞く';
   @override
   String get navSettings => '設定';
+  @override
+  String get navMenu => 'メニュー';
 
   @override
   String get libraryTitle => 'ライブラリ';
@@ -542,6 +565,12 @@ class JaStrings extends AppStrings {
   String get titleFieldPlaceholder => 'タイトル';
   @override
   String get summaryFieldPlaceholder => '概要';
+  @override
+  String get tagsLabel => 'タグ';
+  @override
+  String get tagsFieldPlaceholder => 'design, flutter, reading（カンマ区切り）';
+  @override
+  String get editTags => 'タグを編集';
   @override
   String get descriptionLabel => '説明';
   @override
@@ -671,6 +700,12 @@ class JaStrings extends AppStrings {
   String get saveToHazy => 'Hazyに保存';
   @override
   String get urlLabel => 'URL';
+  @override
+  String get saveAsLink => 'リンク';
+  @override
+  String get saveAsNote => 'ノート';
+  @override
+  String get noteBodyLabel => 'メモ';
 
   @override
   String get signInToHazy => 'Hazyにサインイン';

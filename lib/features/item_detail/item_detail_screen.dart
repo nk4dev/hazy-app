@@ -99,10 +99,23 @@ class _ItemDetailBody extends ConsumerWidget {
   final SavedUrl item;
   final String itemId;
 
+  List<String> _parseTags(String raw) {
+    final seen = <String>{};
+    final result = <String>[];
+    for (final part in raw.split(RegExp(r'[,、]'))) {
+      final tag = part.trim();
+      if (tag.isNotEmpty && seen.add(tag)) {
+        result.add(tag);
+      }
+    }
+    return result;
+  }
+
   Future<void> _editTitleAndSummary(BuildContext context, WidgetRef ref) async {
     final s = AppStrings.of(context);
     final titleController = TextEditingController(text: item.title ?? '');
     final summaryController = TextEditingController(text: item.summary ?? '');
+    final tagsController = TextEditingController(text: item.tags.join(', '));
     final saved = await showShadDialog<bool>(
       context: context,
       builder: (context) => ShadDialog(
@@ -133,16 +146,67 @@ class _ItemDetailBody extends ConsumerWidget {
                 placeholder: Text(s.summaryFieldPlaceholder),
                 minHeight: 100,
               ),
+              const SizedBox(height: 12),
+              ShadInput(
+                controller: tagsController,
+                placeholder: Text(s.tagsFieldPlaceholder),
+              ),
             ],
           ),
         ),
       ),
     );
-    if (saved != true) return;
+    if (saved != true) {
+      titleController.dispose();
+      summaryController.dispose();
+      tagsController.dispose();
+      return;
+    }
     await ref.read(itemDetailProvider(itemId).notifier).updateFields(
           title: titleController.text.trim(),
           summary: summaryController.text.trim(),
+          tags: _parseTags(tagsController.text),
         );
+    ref.invalidate(libraryProvider);
+    titleController.dispose();
+    summaryController.dispose();
+    tagsController.dispose();
+  }
+
+  Future<void> _editTagsOnly(BuildContext context, WidgetRef ref) async {
+    final s = AppStrings.of(context);
+    final tagsController = TextEditingController(text: item.tags.join(', '));
+    final saved = await showShadDialog<bool>(
+      context: context,
+      builder: (context) => ShadDialog(
+        title: Text(s.editTags),
+        actions: [
+          ShadButton.outline(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(s.cancel),
+          ),
+          ShadButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(s.save),
+          ),
+        ],
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: ShadInput(
+            controller: tagsController,
+            placeholder: Text(s.tagsFieldPlaceholder),
+            autofocus: true,
+          ),
+        ),
+      ),
+    );
+    if (saved == true) {
+      await ref.read(itemDetailProvider(itemId).notifier).updateFields(
+            tags: _parseTags(tagsController.text),
+          );
+      ref.invalidate(libraryProvider);
+    }
+    tagsController.dispose();
   }
 
   @override
@@ -180,6 +244,30 @@ class _ItemDetailBody extends ConsumerWidget {
             ShadBadge.secondary(child: Text(item.fetchStatus.name)),
           ],
         ),
+        const SizedBox(height: 14),
+        Row(
+          children: [
+            Text(s.tagsLabel, style: theme.textTheme.small),
+            const Spacer(),
+            ShadButton.ghost(
+              onPressed: () => _editTagsOnly(context, ref),
+              leading: const Icon(LucideIcons.tag, size: 14),
+              child: Text(s.editTags),
+            ),
+          ],
+        ),
+        if (item.tags.isNotEmpty)
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final tag in item.tags)
+                GestureDetector(
+                  onTap: () => _editTagsOnly(context, ref),
+                  child: ShadBadge.outline(child: Text('#$tag')),
+                ),
+            ],
+          ),
         const SizedBox(height: 16),
         if (item.fetchStatus == FetchStatus.error) ...[
           ShadCard(

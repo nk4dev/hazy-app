@@ -26,14 +26,20 @@ final GoRouter appRouter = GoRouter(
   redirect: (context, state) {
     final loc = state.matchedLocation;
 
+    // Let SplashScreen finish its branded intro + initialization before
+    // routing to /library or /sign-in.
+    if (loc == '/splash') {
+      return null;
+    }
+
     if (!HazyAuthBridge.isInitialized) {
-      return loc == '/splash' ? null : '/splash';
+      return '/splash';
     }
 
     if (!HazyAuthBridge.isSignedIn) {
       return loc == '/sign-in' ? null : '/sign-in';
     }
-    if (loc == '/sign-in' || loc == '/splash') {
+    if (loc == '/sign-in') {
       return '/library';
     }
     return null;
@@ -50,9 +56,17 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: '/share-confirm',
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (context, state) => ShareConfirmScreen(
-        sharedUrl: state.extra as String? ?? '',
-      ),
+      builder: (context, state) => buildShareConfirmScreen(state.extra),
+    ),
+    GoRoute(
+      path: '/settings',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) => const SettingsScreen(),
+    ),
+    GoRoute(
+      path: '/search',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) => const SearchScreen(),
     ),
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) =>
@@ -89,30 +103,6 @@ final GoRouter appRouter = GoRouter(
         StatefulShellBranch(
           routes: [
             GoRoute(
-              path: '/search',
-              builder: (context, state) => const SearchScreen(),
-            ),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: '/notes',
-              builder: (context, state) => const NotesScreen(),
-              routes: [
-                GoRoute(
-                  path: ':id',
-                  builder: (context, state) => NoteEditorScreen(
-                    noteId: state.pathParameters['id']!,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
               path: '/ask',
               builder: (context, state) => const AskThreadListScreen(),
               routes: [
@@ -129,8 +119,16 @@ final GoRouter appRouter = GoRouter(
         StatefulShellBranch(
           routes: [
             GoRoute(
-              path: '/settings',
-              builder: (context, state) => const SettingsScreen(),
+              path: '/notes',
+              builder: (context, state) => const NotesScreen(),
+              routes: [
+                GoRoute(
+                  path: ':id',
+                  builder: (context, state) => NoteEditorScreen(
+                    noteId: state.pathParameters['id']!,
+                  ),
+                ),
+              ],
             ),
           ],
         ),

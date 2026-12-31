@@ -78,6 +78,13 @@ class NotesNotifier extends AsyncNotifier<List<HazyNote>> {
 
   @override
   Future<List<HazyNote>> build() async {
+    // Watch offline transition: when connectivity recovers (true -> false),
+    // automatically kick off a background sync for pending local notes.
+    ref.listen<bool>(networkOfflineProvider, (previous, next) {
+      if (previous == true && next == false) {
+        unawaited(syncInBackground());
+      }
+    });
     final store = ref.watch(noteLocalStoreProvider);
     final cached = await store.loadAll();
     cached.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));

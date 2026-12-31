@@ -19,9 +19,18 @@ class ItemDetailNotifier extends AsyncNotifier<SavedUrl> {
     return api.getItem(itemId);
   }
 
-  Future<void> updateFields({String? title, String? summary}) async {
+  Future<void> updateFields({
+    String? title,
+    String? summary,
+    List<String>? tags,
+  }) async {
     final api = ref.read(apiClientProvider);
-    final updated = await api.updateItem(itemId, title: title, summary: summary);
+    final updated = await api.updateItem(
+      itemId,
+      title: title,
+      summary: summary,
+      tags: tags,
+    );
     state = AsyncValue.data(updated);
   }
 

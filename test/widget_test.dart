@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:hazy_mobile/core/auth/hazy_auth.dart';
+import 'package:hazy_mobile/features/share_intake/share_intake_listener.dart';
 import 'package:hazy_mobile/main.dart';
 
 void main() {
@@ -44,11 +45,27 @@ void main() {
     expect(uri.queryParameters['state'], 'xyz');
   });
 
-  testWidgets('shows sign-in screen when no token is stored', (tester) async {
-    await HazyAuthBridge.initialize();
+  testWidgets('routes to sign-in screen when no token is stored',
+      (tester) async {
     await tester.pumpWidget(const ProviderScope(child: HazyApp()));
     await tester.pumpAndSettle();
-
     expect(find.text('Connect with Hazy'), findsOneWidget);
+  });
+
+  test('ShareIntakeListener.extractUrl handles bare and titled URLs', () {
+    expect(
+      ShareIntakeListener.extractUrl('https://example.com/article?a=1'),
+      'https://example.com/article?a=1',
+    );
+    expect(
+      ShareIntakeListener.extractUrl('Great article https://example.com/post'),
+      'https://example.com/post',
+    );
+    expect(ShareIntakeListener.extractUrl('no link here'), isNull);
+
+    final memoPayload = ShareIntakeListener.parsePayload('買い物メモ: 牛乳とパン');
+    expect(memoPayload, isNotNull);
+    expect(memoPayload!.hasUrl, isFalse);
+    expect(memoPayload.rawText, '買い物メモ: 牛乳とパン');
   });
 }
