@@ -4,10 +4,11 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:crypto/crypto.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../api/api_exception.dart';
 import '../config/app_config.dart';
 
 /// Result returned by `POST /v1/connect/token`.
@@ -276,10 +277,13 @@ class HazyAuthBridge {
       final code = await completer.future.timeout(timeout);
       // Best-effort close if the browser opened in an in-app tab/Custom Tab.
       unawaited(closeInAppWebView().catchError((_) {}));
-      final result = await exchangeCode(
-        code: code,
-        codeVerifier: pkce.codeVerifier,
-        redirectUri: redirectUri,
+      await _waitForForeground();
+      final result = await exchangeWithRetry(
+        () => exchangeCode(
+          code: code,
+          codeVerifier: pkce.codeVerifier,
+          redirectUri: redirectUri,
+        ),
       );
       await setToken(result.accessToken, clientName: result.clientName);
       return result;
@@ -333,5 +337,73 @@ class HazyAuthBridge {
         '</head><body><h1>$safeTitle</h1><p>$safeBody</p>$returnControls</body></html>',
       );
     await request.response.close();
+  }
+
+  /// Waits until the app returns to [AppLifecycleState.resumed] so Android's
+  /// background network/DNS restrictions are lifted before exchanging the code.
+  static Future<void> _waitForForeground({
+    Duration timeout = const Duration(seconds: 5),
+    Duration settleDelay = const Duration(milliseconds: 250),
+  }) async {
+    WidgetsBinding binding;
+    try {
+      binding = WidgetsBinding.instance;
+    } catch (_) {
+      return;
+    }
+    final state = binding.lifecycleState;
+    if (state == null || state == AppLifecycleState.resumed) {
+      return;
+    }
+    final completer = Completer<void>();
+    final observer = _ForegroundResumeObserver(completer);
+    binding.addObserver(observer);
+    try {
+      await completer.future.timeout(timeout);
+    } on TimeoutException {
+      // Proceed and let exchangeWithRetry handle any transient network error.
+    } finally {
+      binding.removeObserver(observer);
+    }
+    await Future<void>.delayed(settleDelay);
+  }
+
+  @visibleForTesting
+  static Future<ConnectTokenResult> exchangeWithRetry(
+    Future<ConnectTokenResult> Function() run, {
+    List<Duration> retryDelays = const [
+      Duration(milliseconds: 350),
+      Duration(milliseconds: 800),
+      Duration(milliseconds: 1500),
+    ],
+  }) async {
+    for (var attempt = 0; ; attempt++) {
+      try {
+        return await run();
+      } catch (e) {
+        final isTransientNetwork = e is SocketException ||
+            (e is ApiException &&
+                e.code == 'network_error' &&
+                e.httpStatus == null &&
+                !e.message.contains('Malformed'));
+        if (!isTransientNetwork || attempt >= retryDelays.length) {
+          rethrow;
+        }
+        await Future<void>.delayed(retryDelays[attempt]);
+      }
+    }
+  }
+}
+
+class _ForegroundResumeObserver with WidgetsBindingObserver {
+  _ForegroundResumeObserver(this._completer);
+
+  final Completer<void> _completer;
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && !_completer.isCompleted) {
+      _completer.complete();
+    }
   }
 }

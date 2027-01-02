@@ -26,10 +26,22 @@ final GoRouter appRouter = GoRouter(
   redirect: (context, state) {
     final loc = state.matchedLocation;
 
-    // Let SplashScreen finish its branded intro + initialization before
-    // routing to /library or /sign-in.
+    // Treat OAuth return deep links (hazymobile://return -> / or /return) as
+    // auth-aware entry points so returning from the browser never hits an
+    // unknown-route error screen.
+    final isReturnLink = state.uri.scheme == 'hazymobile' ||
+        loc == '/' ||
+        loc == '/return';
+    if (isReturnLink) {
+      if (!HazyAuthBridge.isInitialized) return '/splash';
+      return HazyAuthBridge.isSignedIn ? '/library' : '/sign-in';
+    }
+
+    // If auth already initialized before runApp (via main()), skip the
+    // redundant Dart SplashScreen on cold start.
     if (loc == '/splash') {
-      return null;
+      if (!HazyAuthBridge.isInitialized) return null;
+      return HazyAuthBridge.isSignedIn ? '/library' : '/sign-in';
     }
 
     if (!HazyAuthBridge.isInitialized) {
@@ -44,7 +56,20 @@ final GoRouter appRouter = GoRouter(
     }
     return null;
   },
+  errorBuilder: (context, state) => HazyAuthBridge.isSignedIn
+      ? const LibraryScreen()
+      : const SignInScreen(),
   routes: [
+    GoRoute(
+      path: '/',
+      redirect: (context, state) =>
+          HazyAuthBridge.isSignedIn ? '/library' : '/sign-in',
+    ),
+    GoRoute(
+      path: '/return',
+      redirect: (context, state) =>
+          HazyAuthBridge.isSignedIn ? '/library' : '/sign-in',
+    ),
     GoRoute(
       path: '/splash',
       builder: (context, state) => const SplashScreen(),

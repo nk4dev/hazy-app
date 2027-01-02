@@ -96,9 +96,12 @@ class _ShareIntakeListenerState extends State<ShareIntakeListener> {
     super.initState();
     if (!_supported) return;
 
-    ReceiveSharingIntent.instance.getInitialMedia().then(_handle);
-    _subscription =
-        ReceiveSharingIntent.instance.getMediaStream().listen(_handle);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ReceiveSharingIntent.instance.getInitialMedia().then(_handle);
+      _subscription =
+          ReceiveSharingIntent.instance.getMediaStream().listen(_handle);
+    });
   }
 
   void _handle(List<SharedMediaFile> files) {

@@ -2,10 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter/widgets.dart';
+import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
+import 'core/auth/hazy_auth.dart';
 import 'core/config/app_config.dart';
 import 'core/localization/app_locale_provider.dart';
 import 'core/localization/app_strings.dart';
@@ -15,9 +17,22 @@ import 'features/auth/config_gate_screen.dart';
 import 'features/share_intake/share_intake_listener.dart';
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  // Defer locale data initialization so the first frame renders immediately.
-  unawaited(initializeDateFormatting('ja'));
+  final binding = WidgetsFlutterBinding.ensureInitialized();
+  FlutterNativeSplash.preserve(widgetsBinding: binding);
+  try {
+    await HazyAuthBridge.initialize().timeout(
+      const Duration(milliseconds: 1500),
+    );
+  } catch (_) {
+    // Proceed even if auth initialization times out or fails; SplashScreen
+    // handles retry/timeout fallback.
+  } finally {
+    FlutterNativeSplash.remove();
+  }
+  // Defer locale data initialization until after the first frame renders.
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    unawaited(initializeDateFormatting('ja'));
+  });
   runApp(const ProviderScope(child: HazyApp()));
 }
 

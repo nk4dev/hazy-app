@@ -54,8 +54,11 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
       ..addJavaScriptChannel(
         'HazyNoteBridge',
         onMessageReceived: (message) => _handleEditorMessage(message.message),
-      )
-      ..loadFlutterAsset('assets/note_editor/index.html');
+      );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _controller.loadFlutterAsset('assets/note_editor/index.html');
+    });
   }
 
   void _initFromList(List<HazyNote> notes) {

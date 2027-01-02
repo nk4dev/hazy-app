@@ -45,6 +45,7 @@ dependencies:
   shared_preferences: ^2.5.3
   shadcn_ui: ^0.56.1
   webview_flutter: ^4.13.0
+  flutter_native_splash: ^2.4.8
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -64,6 +65,19 @@ flutter_launcher_icons:
   adaptive_icon_background: "assets/icon/hazy_background.png"
   adaptive_icon_foreground: "assets/icon/hazy_foreground.png"
   min_sdk_android: 21
+
+flutter_native_splash:
+  color: "#0A0021"
+  color_dark: "#0A0021"
+  image: "assets/icon/hazy_foreground.png"
+  image_dark: "assets/icon/hazy_foreground.png"
+  android_12:
+    color: "#0A0021"
+    color_dark: "#0A0021"
+    image: "assets/icon/hazy_foreground.png"
+    image_dark: "assets/icon/hazy_foreground.png"
+    icon_background_color: "#0A0021"
+    icon_background_color_dark: "#0A0021"
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

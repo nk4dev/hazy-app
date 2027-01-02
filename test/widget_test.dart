@@ -5,7 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:hazy_mobile/core/api/api_exception.dart';
 import 'package:hazy_mobile/core/auth/hazy_auth.dart';
+import 'package:hazy_mobile/core/router/app_router.dart';
 import 'package:hazy_mobile/features/share_intake/share_intake_listener.dart';
 import 'package:hazy_mobile/main.dart';
 
@@ -67,5 +69,61 @@ void main() {
     expect(memoPayload, isNotNull);
     expect(memoPayload!.hasUrl, isFalse);
     expect(memoPayload.rawText, '買い物メモ: 牛乳とパン');
+  });
+
+  testWidgets('OAuth return deep links (/return and /) redirect cleanly',
+      (tester) async {
+    await tester.pumpWidget(const ProviderScope(child: HazyApp()));
+    await tester.pumpAndSettle();
+
+    appRouter.go('/return');
+    await tester.pumpAndSettle();
+    expect(find.text('Connect with Hazy'), findsOneWidget);
+
+    appRouter.go('/');
+    await tester.pumpAndSettle();
+    expect(find.text('Connect with Hazy'), findsOneWidget);
+  });
+
+  test('exchangeWithRetry retries transient network errors and succeeds',
+      () async {
+    var attempts = 0;
+    final result = await HazyAuthBridge.exchangeWithRetry(
+      () async {
+        attempts++;
+        if (attempts < 3) {
+          throw ApiException.network(
+            "Failed host lookup: 'api.hz.nknighta.me'",
+          );
+        }
+        return const ConnectTokenResult(
+          accessToken: 'hz_test',
+          tokenType: 'Bearer',
+          clientName: 'Hazy Mobile',
+        );
+      },
+      retryDelays: const [Duration.zero, Duration.zero],
+    );
+    expect(attempts, 3);
+    expect(result.accessToken, 'hz_test');
+  });
+
+  test('exchangeWithRetry does not retry non-network HTTP errors', () async {
+    var attempts = 0;
+    await expectLater(
+      HazyAuthBridge.exchangeWithRetry(
+        () async {
+          attempts++;
+          throw const ApiException(
+            code: 'invalid_grant',
+            message: 'Expired',
+            httpStatus: 400,
+          );
+        },
+        retryDelays: const [Duration.zero, Duration.zero],
+      ),
+      throwsA(isA<ApiException>()),
+    );
+    expect(attempts, 1);
   });
 }

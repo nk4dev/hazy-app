@@ -53,3 +53,6 @@ app.*.map.json
 
 # Embedded React editor build deps
 editor_src/node_modules/
+
+# Release distribution APKs & checksums
+/dist/
